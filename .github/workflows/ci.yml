@@ -25,7 +25,7 @@ jobs:
       - name: Prepare non-secret env for backend contract test
         run: cp backend/.env.docker.example backend/.env
       - name: Test backend contract
-        run: pytest backend/tests/test_openapi_contract.py -q
+        run: pytest backend/tests -q
 
   frontend:
     runs-on: ubuntu-latest
@@ -41,6 +41,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
         run: npm ci
+      - name: Test frontend
+        run: npm test
       - name: Build frontend
         run: npm run build
 
