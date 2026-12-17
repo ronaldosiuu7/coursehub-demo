@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .database import engine
 from .schemas import EnrollmentCreate, SectionCapacityUpdate
+from .section_filters import filter_sections
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -93,7 +94,11 @@ def list_courses(
 
     with engine.connect() as connection:
         rows = connection.execute(text(sql), parameters).mappings().all()
-    return [dict(row) for row in rows]
+    return filter_sections(
+        [dict(row) for row in rows],
+        course_code=course_code,
+        available_only=available_only,
+    )
 
 
 @app.get("/courses/{course_code}")
@@ -142,8 +147,8 @@ def list_sections(
         sql += " AND v.remaining > 0"
 
     if course_code is not None and course_code.strip():
-        sql += " AND v.course_code = :course_code"
-        parameters["course_code"] = course_code.strip()
+        sql += " AND UPPER(v.course_code) = :course_code"
+        parameters["course_code"] = course_code.strip().upper()
 
     if q is not None and q.strip():
         sql += """
@@ -158,7 +163,11 @@ def list_sections(
     sql += " ORDER BY v.class_id ASC LIMIT :limit OFFSET :skip"
     with engine.connect() as connection:
         rows = connection.execute(text(sql), parameters).mappings().all()
-    return [dict(row) for row in rows]
+    return filter_sections(
+        [dict(row) for row in rows],
+        course_code=course_code,
+        available_only=available_only,
+    )
 
 
 @app.get("/sections/{section_id}")

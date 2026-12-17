@@ -27,3 +27,10 @@ def test_enrollment_methods_are_registered():
 def test_sections_get_method_registered():
     paths = app.openapi()["paths"]
     assert "get" in paths["/sections"]
+
+
+def test_sections_filter_query_params_registered():
+    params = app.openapi()["paths"]["/sections"]["get"].get("parameters", [])
+    param_names = {p["name"] for p in params}
+    assert "available_only" in param_names
+    assert "course_code" in param_names
