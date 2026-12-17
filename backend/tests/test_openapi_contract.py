@@ -22,3 +22,8 @@ def test_enrollment_methods_are_registered():
     assert "delete" in paths[
         "/enrollments/{student_id}/{class_section_id}"
     ]
+
+
+def test_sections_get_method_registered():
+    paths = app.openapi()["paths"]
+    assert "get" in paths["/sections"]
